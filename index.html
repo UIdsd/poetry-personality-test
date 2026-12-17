@@ -77,12 +77,7 @@
     <div class="card">
       <label for="name">你的名字（选填，会写在结果海报上）</label>
       <input id="name" maxlength="8" placeholder="比如：小明">
-      <div id="codeBox">
-        <label for="code">兑换码（选填，有码的填这里；没有就答完题微信付 1 元看结果）</label>
-        <input id="code" placeholder="SHI-XXXXXX（选填）" autocapitalize="characters" autocomplete="off">
-        <div class="err" id="err"></div>
-      </div>
-      <button class="btn red" id="startBtn">开始测试（答完付 1 元看结果）</button>
+      <button class="btn red" id="startBtn">开始测试</button>
       <button class="btn ghost" id="libBtn">逛逛诗词库（1185 首）</button>
     </div>
     <p class="note">娱乐向性格测试，结果仅供参考，不是专业心理诊断。<br>凭直觉选第一反应，测得最准。同样的答案，永远出同样的结果。</p>
@@ -191,7 +186,7 @@ function fnv(s, seed){
 const codeHash = c => fnv(c,2166136261) + "-" + fnv(c,42424242);
 const usedCodes = () => { try{ return JSON.parse(localStorage.getItem("shi_used")||"[]"); }catch(e){ return []; } };
 
-if(DEMO){ $("codeBox").classList.add("hidden"); $("startBtn").textContent = "开始测试"; }
+
 $("qrBox").innerHTML = PAY_QR
   ? `<img src="${PAY_QR}" alt="微信收款码" style="width:240px;height:240px;object-fit:contain;border:1px solid #d8c9a8;border-radius:10px;background:#fff">`
   : `<div style="width:240px;height:240px;margin:0 auto;border:2px dashed #c9b78f;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#8a7a5c;font-size:16px;line-height:1.8">微信收款码<br>待绑定</div>`;
@@ -199,15 +194,6 @@ $("qrBox").innerHTML = PAY_QR
 $("startBtn").onclick = () => {
   userName = $("name").value.trim();
   currentCode = ""; paidUnlocked = false;
-  if(!DEMO){
-    const code = $("code").value.trim().toUpperCase();
-    if(code){
-      const h = codeHash(code);
-      if(!CODE_HASHES.includes(h)){ $("err").textContent = "兑换码不对，检查一下有没有输错。没有码也可以直接答题，答完微信付 1 元看结果。"; return; }
-      if(usedCodes().includes(h)){ $("err").textContent = "这个兑换码已经用过了。清空兑换码直接答题，答完微信付 1 元看结果。"; return; }
-      currentCode = h;
-    }
-  }
   answers = [];
   sessionQuestions = drawQuestions();
   $("home").classList.add("hidden");
@@ -344,7 +330,7 @@ function finish(){
     if(box.classList.contains("hidden")){ box.innerHTML = fullHtml(also[i].p); box.classList.remove("hidden"); a.textContent = "收起全文"; }
     else { box.classList.add("hidden"); a.textContent = "查看全文"; }
   });
-  $("againBtn").onclick = () => { r.classList.add("hidden"); $("home").classList.remove("hidden"); $("code").value=""; paidUnlocked = false; currentCode = ""; window.scrollTo(0,0); };
+  $("againBtn").onclick = () => { r.classList.add("hidden"); $("home").classList.remove("hidden"); $("payCode").value=""; paidUnlocked = false; currentCode = ""; window.scrollTo(0,0); };
   $("copyBtn").onclick = async () => {
     const txt = `我测出来最像这句古诗词：「${best.p.couplet}」出自${best.p.dyn}·${best.p.author}《${best.p.title}》${idxText(best.p)}，契合度${matchPct}%。译文：${best.p.trans || ""}我的性格底色是${d1.name}，${d1.kw}。你最像哪句？`;
     try{ await navigator.clipboard.writeText(txt); $("copyBtn").textContent = "已复制，去粘贴分享吧"; }
